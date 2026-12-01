@@ -1,0 +1,341 @@
+---
+title: "Tipos de objetos, funciones, paquetes e importación de datos en mi investigación sobre actividad física e IMC"
+format: html
+editor: visual
+---
+
+# 1 Funciones en R
+
+Para realizar cualquier análisis en R uso funciones. Las funciones permiten desde generar números aleatorios hasta estimar estadísticos, y la mayoría requieren argumentos que determinan cómo se realiza la acción: sobre qué datos, con qué variables y con qué parámetros.
+
+Los nombres de las funciones suelen describir su acción. Por ejemplo, `mean()` y `sd()` calculan el promedio y la desviación estándar de un vector numérico. Para mostrarlo con mis datos, creé un vector con el IMC de los diez primeros participantes de mi base:
+
+```{r}
+imc_10 = c(25.7, 25.0, 30.4, 17.9, 21.5, 23.7, 25.0, 19.6, 17.6, 26.5) ## Creando un vector numérico
+```
+
+```{r}
+mean(x = imc_10) ## El argumento "x" toma al vector imc_10 para realizar el cálculo.
+```
+
+```{r}
+sd(x = imc_10)
+```
+
+El IMC promedio de estos diez participantes fue de 23.3 kg/m², con una desviación estándar de aproximadamente 4.1 kg/m².
+
+## 1.1 ¿Qué hace una función?: Obteniendo ayuda
+
+Es fácil inferir lo que hace `mean()`, pero para otras funciones no será tan fácil. R proporciona información sobre lo que hace una función y cómo usarla con `help()` o anteponiendo el signo de interrogación `?` a la función.
+
+```{r}
+help(sd)
+```
+
+```{r}
+?sd
+```
+
+La pestaña de ayuda (región inferior derecha de la pantalla) muestra varios aspectos de la función consultada. La sección **Description** describe para qué sirve y la sección **Usage** muestra los argumentos posibles y los que tienen valores por defecto, que no estoy obligado a especificar. Para `sd()`, el argumento `x` toma un vector numérico y debe especificarse obligatoriamente porque no tiene valor por defecto. En cambio, el argumento `na.rm` tiene por defecto el valor `FALSE`: si mi vector tiene valores perdidos, el resultado será `NA` a menos que cambie el argumento a `TRUE` para excluirlos del cálculo.
+
+## 1.2 Un detalle más sobre los argumentos en una función
+
+Existen dos formas de dar argumentos a una función: especificando su nombre o no. Si no especifico el nombre, debo respetar el orden de los argumentos de la página de ayuda. `rnorm()` genera números aleatorios con distribución normal y toma tres argumentos, en este orden: `n`, `mean` y `sd`. Las tres líneas de abajo hacen lo mismo. Usé como ejemplo una edad promedio de 22.5 años con desviación estándar de 3.2, parecida a la de mi muestra, y fijé una semilla con `set.seed()` para que el resultado sea reproducible:
+
+```{r}
+set.seed(123)
+rnorm(n = 10, mean = 22.5, sd = 3.2)
+```
+
+```{r}
+set.seed(123)
+rnorm(10, 22.5, 3.2)
+```
+
+```{r}
+set.seed(123)
+rnorm(10, mean = 22.5, sd = 3.2)
+```
+
+# 2 Tipos de datos en R
+
+Los objetos en R pueden contener varios tipos de valores, como números (1, 2, 3) o caracteres ("A", "B", "AB"). También pueden ser tablas o una simple lista de números. La función `class()` identifica el tipo de objeto. A continuación creo el objeto `a` y examino a qué tipo pertenece:
+
+```{r}
+a = 8
+class(a)
+```
+
+```{r}
+b = c("Femenino", "Masculino")
+class(b)
+```
+
+## 2.1 El tipo de objeto llamado `dataframe`
+
+En mi investigación casi nunca uso objetos con uno o pocos valores. Lo habitual es trabajar con objetos organizados como una tabla de Excel, llamados `dataframe`, con variables en las columnas y participantes en las filas.
+
+El código de abajo crea el objeto `mi_data`, un dataframe con los diez primeros participantes de mi base. Incluye la edad, el sexo, el peso, la talla, el IMC y su clasificación:
+
+```{r}
+mi_data <- data.frame(
+  edad = c(23, 26, 25, 19, 21, 21, 24, 25, 19, 20),
+  sexo = c("Femenino", "Masculino", "Femenino", "Femenino", "Femenino",
+           "Masculino", "Masculino", "Femenino", "Masculino", "Femenino"),
+  peso_kg = c(62.5, 67.2, 77.8, 48.2, 42.2, 60.0, 73.0, 47.7, 45.7, 57.2),
+  talla_cm = c(156, 164, 160, 164, 140, 159, 171, 156, 161, 147),
+  imc = c(25.7, 25.0, 30.4, 17.9, 21.5, 23.7, 25.0, 19.6, 17.6, 26.5),
+  clasificacion_imc = factor(c("Sobrepeso", "Sobrepeso", "Obesidad", "Bajo peso", "Normal",
+                               "Normal", "Sobrepeso", "Normal", "Bajo peso", "Sobrepeso"),
+                             levels = c("Bajo peso", "Normal", "Sobrepeso", "Obesidad"))
+)
+```
+
+Examino que el objeto `mi_data` es, en efecto, un dataframe:
+
+```{r}
+class(mi_data)
+```
+
+## 2.2 La estructura de un objeto
+
+La función `str()` me da más información de un objeto: el número de observaciones, las variables y el tipo de dato de cada una.
+
+```{r}
+str(mi_data)
+```
+
+Con esto sé que el dataframe `mi_data` tiene 6 variables y 10 observaciones, y conozco los nombres de las variables (`edad`, `sexo`, `peso_kg`, `talla_cm`, `imc`, `clasificacion_imc`).
+
+## 2.3 El operador de extracción `$`
+
+Para analizar los datos necesito acceder a las variables (columnas) de un dataframe. Uso el operador de extracción `$` para extraer, por ejemplo, la variable `edad` de `mi_data`:
+
+```{r}
+mi_data$edad
+```
+
+La función `names()` también me muestra los nombres de las variables:
+
+```{r}
+names(mi_data)
+```
+
+## 2.4 Vectores
+
+Al ejecutar `mi_data$edad`, R me muestra varios números. Este tipo de objetos se llaman vectores. Pueden tener uno o más valores, y el número 8 es técnicamente un vector de longitud 1. Puedo saber la longitud de un vector con la función `length()`:
+
+```{r}
+length(mi_data$edad)
+```
+
+### 2.4.1 *numeric* (numérico)
+
+La variable `edad` es un vector numérico porque solo incluye números.
+
+```{r}
+class(mi_data$edad)
+```
+
+### 2.4.2 *character* (caracter)
+
+El dataframe también incluye valores en forma de cadena de caracteres, por ejemplo en la variable `sexo`. Este tipo de vector se llama *character*.
+
+```{r}
+class(mi_data$sexo)
+```
+
+### 2.4.3 *factor* (factor)
+
+La variable `clasificacion_imc` podría parecer un vector de caracteres, pero no lo es:
+
+```{r}
+class(mi_data$clasificacion_imc)
+```
+
+Es un *factor*. Los factores guardan variables categóricas, que tienen niveles (las categorías). Con `levels()` sé cuáles son los niveles. Definí el orden de los niveles de menor a mayor IMC, que es el orden en que quiero que aparezcan en mis tablas y gráficos:
+
+```{r}
+levels(mi_data$clasificacion_imc)
+```
+
+### 2.4.4 *list* (lista)
+
+El dataframe `mi_data` es un tipo especial de *lista*. En una lista puedo guardar varios tipos de datos. Para crear una lista uso la función `list()`. Guardé en una los datos generales de mi investigación:
+
+```{r}
+mi_lista <- list(proyecto = "Actividad física y características antropométricas en adultos jóvenes",
+                 n_participantes = 2000,
+                 variables = c("Edad", "Peso_kg", "Talla_cm", "IMC",
+                               "Frecuencia_AF", "Tiempo_Sedentario"),
+                 base_simulada = TRUE)
+```
+
+```{r}
+class(mi_lista)
+```
+
+Esta lista incluye objetos de varios tipos de datos:
+
+```{r}
+mi_lista
+```
+
+### 2.4.5 Creando un vector
+
+El dataframe `mi_data` es solo una combinación de columnas, que son vectores (numéricos, caracteres y factor). Para crear vectores uso la función `c()`, abreviatura de *concatenate* (concatenar). Los valores de tipo caracter deben ir entre comillas ("" o ''):
+
+```{r}
+niveles_af = c("Sedentario", "Bajo", "Moderado", "Alto")
+```
+
+```{r}
+niveles_af
+```
+
+```{r}
+frecuencia_af = c(0, 1, 3, 5)
+```
+
+```{r}
+frecuencia_af
+```
+
+Estos dos vectores corresponden a los niveles de actividad física que definí para mi investigación: sedentario (0 días por semana), bajo (1 a 2 días), moderado (3 a 4 días) y alto (5 a 7 días).
+
+# 3 Paquetes en R
+
+Al instalar R por primera vez, este proporciona funciones útiles para el análisis de datos y la visualización, pero es solo una fracción de lo que es posible. Para ampliar sus capacidades se usan paquetes (`package`), que son colecciones de funciones (y a veces también datasets) con un propósito particular. Los obtengo descargándolos de repositorios en línea, desde R.
+
+## 3.1 Instalar y cargar paquetes en R
+
+Para instalar paquetes uso la función `install.packages()`, con el nombre del paquete entre comillas. En esta sesión uso los paquetes `here`, `rio` y `readr`, así que los instalé:
+
+```{r}
+#| eval: false
+install.packages("here")
+install.packages("rio")
+install.packages("readr")
+```
+
+Cuando se instala un paquete, queda guardado en un directorio de mi computadora llamado librería. Después de instalarlo, tengo que cargarlo con `library()`:
+
+```{r}
+library(here)
+library(rio)
+library(readr)
+```
+
+> Recuerda que la instalación solo se realiza una vez, pero cada vez que abro RStudio tengo que cargar los paquetes si quiero usar sus funciones.
+
+# 4 Importando mis datos en R
+
+Hay dos formas de importar datos en R: mediante clics o con código. Yo uso código. Al importar datos es importante conocer la extensión del archivo, su nombre y su ubicación. Para manejar las rutas uso los paquetes `rio` y `here`. La función `import()` de `rio` selecciona automáticamente la mejor opción para importar archivos, sin importar su extensión. La función `here()` de `here` maneja las rutas de la computadora, que suelen ser largas y molestas de escribir. Mi base de datos está en la carpeta *datos*, dentro de mi proyecto de trabajo.
+
+Para importar el archivo *data_actividad_fisica_imc.csv* necesito el siguiente código:
+
+```{r}
+data_imc = import(here("datos", "data_actividad_fisica_imc.csv"))
+```
+
+Si el archivo tuviera otra extensión, por ejemplo Excel (xlsx) o SPSS (sav), solo cambiaría el nombre del archivo en el código. Mi base está únicamente en formato csv.
+
+## 4.1 Revisando la base importada
+
+Primero reviso la estructura con `str()`:
+
+```{r}
+str(data_imc)
+```
+
+La base tiene 2000 observaciones y 10 variables. También veo las primeras filas y sus dimensiones:
+
+```{r}
+head(data_imc)
+```
+
+```{r}
+dim(data_imc)
+```
+
+Importé las variables categóricas (`Sexo`, `Clasificacion_IMC` y `Nivel_AF`) como caracteres. Convertí `Clasificacion_IMC` y `Nivel_AF` a factor, con los niveles en el orden que me interesa:
+
+```{r}
+data_imc$Clasificacion_IMC <- factor(data_imc$Clasificacion_IMC,
+                                     levels = c("Bajo peso", "Normal", "Sobrepeso", "Obesidad"))
+
+data_imc$Nivel_AF <- factor(data_imc$Nivel_AF,
+                            levels = c("Sedentario", "Bajo", "Moderado", "Alto"))
+```
+
+```{r}
+levels(data_imc$Clasificacion_IMC)
+```
+
+## 4.2 Mis primeros resultados descriptivos
+
+Con las funciones que vimos, calculé el promedio y la desviación estándar de mis variables numéricas. Por ejemplo, para el IMC y para el tiempo sedentario:
+
+```{r}
+mean(data_imc$IMC)
+sd(data_imc$IMC)
+```
+
+```{r}
+mean(data_imc$Tiempo_Sedentario_horas_dia)
+sd(data_imc$Tiempo_Sedentario_horas_dia)
+```
+
+Los resultados fueron los siguientes (promedio y desviación estándar):
+
+| Variable                     | Promedio | Desviación estándar |
+|------------------------------|----------|---------------------|
+| Edad (años)                  | 22.6     | 3.0                 |
+| Peso (kg)                    | 60.1     | 10.7                |
+| Talla (cm)                   | 160.1    | 8.9                 |
+| IMC (kg/m²)                  | 23.3     | 3.1                 |
+| Actividad física (días/sem.) | 2.3      | 1.6                 |
+| Tiempo sedentario (h/día)    | 8.4      | 2.2                 |
+
+La función `table()` cuenta cuántos participantes hay en cada categoría. Para el sexo y la clasificación del IMC:
+
+```{r}
+table(data_imc$Sexo)
+```
+
+```{r}
+table(data_imc$Clasificacion_IMC)
+```
+
+La muestra tiene 1017 mujeres y 983 varones. En cuanto al IMC, 1285 participantes (64.2 %) tienen IMC normal, 555 (27.8 %) tienen sobrepeso, 118 (5.9 %) bajo peso y 42 (2.1 %) obesidad.
+
+Por último, calculé la correlación entre el IMC y las variables de actividad física y tiempo sedentario con la función `cor()`:
+
+```{r}
+cor(data_imc$IMC, data_imc$Frecuencia_AF_dias_semana)
+cor(data_imc$IMC, data_imc$Tiempo_Sedentario_horas_dia)
+```
+
+La correlación del IMC con la frecuencia de actividad física fue negativa y débil (r = -0.24), y con el tiempo sedentario fue positiva y débil (r = 0.22). Es decir, en mi base, a mayor actividad física tiende a haber un menor IMC, y a mayor tiempo sedentario, un mayor IMC. Recuerdo que estos datos son simulados, por lo que este patrón refleja cómo se construyó la base y no un hallazgo sobre una población real.
+
+# 5 Exportando datos
+
+Es común que necesite exportar dataframes que haya modificado o resumido en R. Aunque R permite exportar en varios formatos, una manera adecuada es el formato csv (comma separated values). La función `write_excel_csv()` del paquete `readr` exporta dataframes a archivos csv que Excel reconoce bien (con tildes y caracteres especiales).
+
+Primero creé una tabla con la clasificación del IMC, con el número y el porcentaje de participantes en cada categoría:
+
+```{r}
+tabla_clasificacion <- as.data.frame(table(Clasificacion_IMC = data_imc$Clasificacion_IMC))
+names(tabla_clasificacion) <- c("Clasificacion_IMC", "n")
+tabla_clasificacion$porcentaje <- round(tabla_clasificacion$n / sum(tabla_clasificacion$n) * 100, 1)
+```
+
+```{r}
+tabla_clasificacion
+```
+
+En la función `write_excel_csv()` el primer argumento es el nombre del dataframe que quiero exportar y el segundo es la ruta y el nombre que le asigno al archivo exportado. Recuerdo incluir la extensión. Guardé la tabla en la carpeta `resultados/` de mi proyecto, que ya existe:
+
+```{r}
+write_excel_csv(tabla_clasificacion, here("resultados", "clasificacion_imc.csv"))
+```

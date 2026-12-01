@@ -1,0 +1,176 @@
+---
+title: "Aspectos básicos de R y Quarto en mi investigación sobre actividad física e IMC"
+format: html
+editor: visual
+---
+
+# 1 Instalando R y RStudio
+
+Para analizar los datos de mi investigación sobre actividad física y características antropométricas en adultos jóvenes necesité instalar dos softwares: R y RStudio. R es el lenguaje que me permite comunicarme con la computadora y RStudio es el software que hace esa comunicación más amigable e intuitiva. Para instalar R usé uno de los enlaces mostrados abajo, según el sistema operativo de mi computador:
+
+| Sistema Operativo | Enlace                                         |
+|-------------------|------------------------------------------------|
+| Windows           | <https://cran.r-project.org/bin/windows/base/> |
+| Mac               | <https://cran.r-project.org/bin/macosx/>       |
+
+En Windows se descarga un archivo ejecutable (.exe), que ejecuté y dejé instalar con las opciones por defecto. La interfaz de R por sí sola no es muy amigable, por eso instalé también RStudio, que técnicamente es un Entorno de Desarrollo Integrado, es decir, una "máscara" que permite usar R de una manera más intuitiva. Lo descargué desde <https://posit.co/download/rstudio-desktop/>, eligiendo el archivo ejecutable (.exe) para mi sistema operativo.
+
+# 2 Aspectos básicos sobre el uso de R
+
+## 2.1 La interfaz de RStudio
+
+Para realizar cualquier análisis en R me comunico con la computadora escribiendo código en la consola, que es donde "todo sucede". Escribo el código en el prompt y lo corro presionando la tecla Enter.
+
+## 2.2 Corriendo códigos en R
+
+Cuando escribo código de R y presiono Enter, la consola me da una respuesta. Por ejemplo, una operación aritmética sencilla:
+
+```{r}
+1 + 3
+```
+
+R muestra el resultado de la operación, que es 4. Nota que el resultado viene precedido por la notación \[1\], que indica que el número a su derecha es el primer elemento del resultado. Para otros comandos R muestra muchos valores. Por ejemplo, al generar los números entre 100 y 150:
+
+```{r}
+100:150
+```
+
+En general, esta notación no es importante.
+
+## 2.3 Scripts
+
+Una ventaja de RStudio es que puedo llevar registro de todo el código que corro en un archivo llamado script. En mi proyecto, los scripts están en la carpeta `scripts/` y los uso para el cálculo del IMC, el análisis estadístico y la elaboración de gráficos. Estos archivos se pueden guardar y editar como cualquier otro editor de texto.
+
+## 2.4 La interfaz de RStudio, en detalle
+
+Al crear el R script, la interfaz de RStudio se divide en 4 paneles: el editor de código (arriba a la izquierda), la consola (abajo a la izquierda), el ambiente de trabajo con mis objetos (arriba a la derecha) y el panel de archivos, gráficos y ayuda (abajo a la derecha). En conjunto facilitan el análisis de datos.
+
+## 2.5 Quarto
+
+Quarto es un tipo de documento disponible en RStudio que me permite combinar código, resultados y texto (como este) en un mismo documento. Los archivos Quarto hacen que mi análisis sea reproducible: registran lo que obtuve y también cómo lo hice.
+
+Una consideración importante: mantengo los nombres de mis archivos tan simples como puedo. Los nombres son cortos, sin espacios ni caracteres especiales (como tildes o comillas). Por ejemplo, este documento se llama *01_bases_de_Quarto_y_R_imc*.
+
+### 2.5.1 Anatomía de Quarto
+
+Un archivo Quarto tiene 3 partes: **1) la sección de Metadata**, **2) secciones de Código** y **3) secciones de texto**. La sección de Metadata (opcional) está al inicio de este documento y contiene datos generales como el título y el tipo de archivo a producir. Las secciones de código, o chunks, son las secciones sombreadas delimitadas por caracteres especiales. Las secciones de texto son todo lo que está fuera de la metadata y de los chunks, incluyendo estas líneas.
+
+Para añadir un chunk puedo usar el atajo del teclado *ctrl* + *alt* + *i*. A continuación, un ejemplo de un chunk:
+
+```{r}
+# Este es un chunk
+```
+
+### 2.5.2 Dos formas de visualizar Quarto
+
+Un documento Quarto se puede ver de dos formas: **a) Visual** y **b) Source**. El modo visual es similar a un procesador de texto (como Microsoft Word), por lo que es amigable para usuarios nuevos. El modo Source muestra el código fuente, lo que hay "detrás del telón". Lo uso cuando tengo que solucionar un problema de sintaxis en mi documento.
+
+### 2.5.3 Formas de correr código de R en un documento Quarto
+
+1.  Usando la opción **Run** (en la parte superior derecha del editor)
+2.  Usando el símbolo de "play" de la esquina superior derecha del chunk
+3.  Con el atajo: Ctrl + Enter (el que más uso)
+
+Para correr código con la tercera forma, ubico mi cursor al inicio de la línea de código y presiono Ctrl + Enter:
+
+```{r}
+1 + 1
+```
+
+## 2.6 Objetos en R
+
+R me permite guardar valores dentro de un objeto para usarlos cuando los necesite. En mi investigación, por ejemplo, guardo las edades de los participantes en un objeto para luego calcular el promedio de edad. La acción de asignar valores a un objeto es algo que uso de forma recurrente.
+
+## 2.7 Asignando valores a un objeto
+
+Para guardar información en un objeto uso el operador de asignación `<-` o `=` entre el nombre del objeto y los valores a guardar. Abajo asigno el valor 5 a un objeto llamado "x":
+
+```{r}
+x <- 5
+```
+
+Para ver el valor guardado simplemente corro el objeto:
+
+```{r}
+x
+```
+
+Cuando creo un objeto, este se guarda en mi ambiente de trabajo (cuadrante superior derecho).
+
+El nombre del objeto es arbitrario, pero sigo estas recomendaciones: el nombre a) no debe iniciar con un número, b) no debe tener caracteres especiales (por ejemplo \@, ´, \~ o !), c) no debe ser un número y d) debe evitar espacios. Procuro que los nombres sean cortos y descriptivos de lo que contienen.
+
+Ahora un ejemplo con mis datos. Guardé las edades de los cinco primeros participantes de mi base (P0001 a P0005) en un objeto llamado `edades` y calculé su promedio:
+
+```{r}
+edades <- c(23, 26, 25, 19, 21)
+```
+
+```{r}
+edades
+```
+
+```{r}
+mean(edades)
+```
+
+La edad promedio de estos cinco participantes fue de 22.8 años.
+
+### 2.7.1 Calculando el IMC con objetos
+
+El cálculo del IMC es el primer paso de mi análisis (`scripts/` contiene su versión completa). Para los mismos cinco participantes guardé su peso en kilogramos y su talla en centímetros, convertí la talla a metros y apliqué la fórmula del IMC (peso dividido entre la talla al cuadrado):
+
+```{r}
+peso_kg <- c(62.5, 67.2, 77.8, 48.2, 42.2)
+talla_cm <- c(156, 164, 160, 164, 140)
+```
+
+```{r}
+talla_m <- talla_cm / 100
+```
+
+```{r}
+imc <- peso_kg / talla_m^2
+```
+
+```{r}
+round(imc, 1)
+```
+
+Los IMC obtenidos fueron 25.7, 25.0, 30.4, 17.9 y 21.5 kg/m², que coinciden con los valores registrados en la base de datos para esos participantes. Esto me confirmó que la fórmula está bien aplicada. Con estos valores, el participante P0003 tiene el mayor IMC del grupo, 30.4 kg/m², que corresponde a obesidad según la clasificación de la OMS (≥ 30), y la participante P0004 el menor, 17.9 kg/m², que corresponde a bajo peso (\< 18.5).
+
+## 2.8 Comentando códigos en R
+
+Al escribir código en R es importante describir los pasos que podrían no ser fáciles de interpretar. Para añadir comentarios dentro de un chunk antepongo el numeral "\#".
+
+```{r}
+# ¡R no correrá esta línea!
+```
+
+```{r}
+x <- 5 # Un valor a un objeto nombrado "x"
+```
+
+En mis scripts comento, por ejemplo, la unidad de cada variable:
+
+```{r}
+talla_m <- talla_cm / 100 # La talla se registró en cm; el IMC necesita metros
+```
+
+# 3 La estructura de mi proyecto
+
+Organicé mi investigación en un proyecto de RStudio con las siguientes carpetas:
+
+``` text
+4. Investigacion-ActividadFisica-IMC
+├── datos/        edad, peso, talla, IMC, frecuencia de actividad física
+│                 y tiempo sedentario (datos simulados)
+├── documentos/   protocolo, ficha de registro, definiciones de variables
+│                 y bibliografía
+├── graficos/     distribución del IMC, niveles de actividad física
+│                 y tiempo sedentario
+├── resultados/   estadísticas descriptivas, clasificación del IMC
+│                 y tablas comparativas
+└── scripts/      cálculo del IMC, análisis estadístico y gráficos
+```
+
+Mantener esta estructura me permite encontrar rápido cada archivo y que mis rutas de importación sean siempre las mismas. La base de datos que uso, `data_actividad_fisica_imc.csv`, está en la carpeta `datos/` y es **completamente simulada**: no corresponde a personas reales, por lo que mis resultados sirven para practicar el método y no para sacar conclusiones sobre una población.
